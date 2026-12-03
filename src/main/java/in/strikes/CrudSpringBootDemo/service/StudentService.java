@@ -16,22 +16,19 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
     public Student createStudent(Student studentReq) {
-        // firstly apply all business logics that req..
-        // store to db
-
-      Student studentResp =   studentRepository.save(studentReq);
-
-      return  studentResp;
+        studentReq.setDeleted(false);
+        Student studentResp =   studentRepository.save(studentReq);
+        return  studentResp;
 
     }
 
     public List<Student> getAllStudent() {
-        List<Student> studentList = studentRepository.findAll();
+        List<Student> studentList = studentRepository.findByDeletedIsFalse();
         return  studentList;
     }
 
     public Student getStudent(Long id) {
-        Optional<Student> studentResp = studentRepository.findById(id);
+        Optional<Student> studentResp = studentRepository.findByIdAndDeletedIsFalse(id);
 
         if(studentResp.isPresent()){
             return  studentResp.get();
@@ -41,7 +38,7 @@ public class StudentService {
 
 
     public Student updateStudent(Long id, Student studentReq) {
-        Optional<Student> existingStudent = studentRepository.findById(id);
+        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedIsFalse(id);
         if(existingStudent.isEmpty()) {
             return null;
         }
@@ -66,4 +63,20 @@ public class StudentService {
 
         return true;
     }
+
+    public Boolean deleteStudentSoftly(Long id) {
+    Optional<Student> existingdStudent =
+            studentRepository.findByIdAndDeletedIsFalse(id);
+    if(existingdStudent.isEmpty()){
+        return false;
+    }
+
+    Student studentToSave = existingdStudent.get();
+    studentToSave.setDeleted(true);
+    studentRepository.save(studentToSave);
+    return true;
+    }
+
+
+
 }
